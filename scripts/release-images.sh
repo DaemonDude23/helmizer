@@ -41,8 +41,10 @@ case "$stage" in
           --output "type=docker,dest=$archive" .
         docker run --rm --user "$(id -u):$(id -g)" \
           -v "$archive:/image.tar:ro" -v "$image_dir/cache:/cache" \
+          -v "$PWD/.trivyignore.yaml:/trivyignore.yaml:ro" \
           -e TRIVY_CACHE_DIR=/cache "$scanner" image \
           --input /image.tar --scanners vuln --severity HIGH,CRITICAL \
+          --ignorefile /trivyignore.yaml \
           --ignore-unfixed --exit-code 1
         (cd "$image_dir"; sha256sum "$variant-$arch.tar" >> scanned.sha256)
       done < <(architectures "$variant")

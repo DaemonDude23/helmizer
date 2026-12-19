@@ -38,6 +38,10 @@ December 18 2026
 - Moved Go from 1.27.3 to 1.27.5 for the module, release binaries, container images and Nix package. This fixes five standard library vulnerabilities that govulncheck reports as reachable from Helmizer: [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859), [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038), [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049), [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) and [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052).
 - Updated the `helmizer-helm` image and GitHub Action to Helm 4.3.3 and Alpine 3.25.1, and built Helm with `golang.org/x/net` v0.65.0.
 
+**Known issue**
+
+- The arm64 `helmizer-helm` image includes busybox 1.38.0-r9, which has [CVE-2026-124747](https://avd.aquasec.com/nvd/cve-2026-124747), a high-severity heap overflow in `wget` when it resumes an FTP download. Alpine has not published the fix for arm64 yet. Helmizer does not use busybox `wget`; until a later release, avoid using it to resume FTP downloads in pre and post commands. The amd64 image has the fix, and the minimal `helmizer` image does not contain busybox.
+
 **Dependencies**
 
 - Bumped `golang.org/x/sys` to v0.51.0 and refreshed all flake inputs. The flake builds Go 1.27.5 from source until nixpkgs ships it, so the first Nix build takes longer.
