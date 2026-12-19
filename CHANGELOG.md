@@ -1,6 +1,8 @@
 **Changelog**
 
 - [2026](#2026)
+  - [Unreleased](#unreleased)
+  - [v0.21.2](#v0212)
   - [v0.21.1](#v0211)
   - [v0.21.0](#v0210)
   - [v0.20.0](#v0200)
@@ -17,6 +19,18 @@
 ---
 
 # 2026
+
+## Unreleased
+
+- Apply the `stopOnError` default when a config omits it, and let `--stop-on-error` and `--stop-on-error=false` override the config.
+- Suppress CLI logs when `--quiet-helmizer` is set.
+
+## v0.21.2
+
+December 1 2026
+
+- Updated the Helm image to Helm 4.3.1 and Alpine 3.24.3, and bumped its `golang.org/x/net` dependency to v0.62.0.
+- Refreshed the pinned Go builder image digest, upgraded Dependency Review to v5, and updated CI and pre-commit tooling.
 
 ## v0.21.1
 

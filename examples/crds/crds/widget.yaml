@@ -1,0 +1,15 @@
+example.com/v1.Widget:
+  schema:
+    type: object
+    properties:
+      apiVersion:
+        type: string
+      kind:
+        type: string
+      metadata:
+        type: object
+      spec:
+        type: object
+        properties:
+          size:
+            type: integer

@@ -333,8 +333,8 @@ func ReconcileHelmizerConfig(args CLIArgs, config Config) Config {
 		config.Helmizer.QuietCommands = true
 	}
 
-	if !args.StopOnError {
-		config.Helmizer.StopOnError = false
+	if args.StopOnError != nil {
+		config.Helmizer.StopOnError = *args.StopOnError
 	}
 
 	if args.SkipAllCommands {

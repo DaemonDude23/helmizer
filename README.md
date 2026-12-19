@@ -72,11 +72,11 @@ Options:
   --kustomization-path KUSTOMIZATION-PATH
                          Set the path to write kustomization.yaml file [default: .]
   --quiet-commands, -q   Don't output stdout/stderr for pre and post command sequences [default: false]
-  --quiet-helmizer       Don't output logs or the kustomization [default: false]
+  --quiet-helmizer       Don't output logs [default: false]
   --skip-commands        Skip executing pre and post command sequences [default: false]
   --skip-postcommands    Skip executing the post-command sequence [default: false]
   --skip-precommands     Skip executing the pre-command sequence [default: false]
-  --stop-on-error        Stop execution on first error [default: true]
+  --stop-on-error        Stop execution on first error (defaults to true unless configured)
   --config-glob CONFIG-GLOB
                          Glob pattern(s) for Helmizer config files; supports ** and comma-separated values
   --help, -h             display this help and exit
@@ -203,7 +203,7 @@ helmizer:
   skipAllCommands: false
   skipPostCommands: false
   skipPreCommands: false
-  stopOnError: true
+  stopOnError: true  # optional - set to false to continue after a failed command sequence
 kustomize:  # this is essentially an overlay for your eventual kustomization.yaml
   buildMetadata: []
   commonAnnotations: {}
