@@ -21,7 +21,7 @@ src/                    # All Go source code
   chart_repo.go         # Helm HTTP(S) repository index fetching and chart version listing
   semver.go             # SemVer parsing, comparison, and version policy/constraint matching
   utilities_test.go     # Basic tests for version output and config-glob resolution
-  go.mod                # Module: daemondude23/helmizer, Go 1.27.3 (first release with the GO-2026-6809 fix; keep `flake.lock` nixpkgs on a rev that ships it)
+  go.mod                # Module: daemondude23/helmizer, Go 1.27.5 (`flake.nix` overrides the nixpkgs Go until nixpkgs ships that version)
 Dockerfile              # Minimal scratch image with just helmizer
 Dockerfile.helm         # Alpine image with helmizer + helm (built from pinned source)
 action.yml              # GitHub Action definition (docker-based, uses Dockerfile.helm)
@@ -47,10 +47,10 @@ cd src && go test -v ./...
 mkdir -p ./build/nix && nix build .#default --out-link ./build/nix/helmizer
 
 # Docker build (minimal)
-docker build --build-arg VERSION=0.21.0 -t helmizer .
+docker build --build-arg VERSION=0.22.0 -t helmizer .
 
 # Docker build (with helm)
-docker build --build-arg VERSION=0.21.0 -f Dockerfile.helm -t helmizer-helm .
+docker build --build-arg VERSION=0.22.0 -f Dockerfile.helm -t helmizer-helm .
 ```
 
 ## Key Dependencies
@@ -85,7 +85,7 @@ The `action.yml` defines a Docker-based action using `Dockerfile.helm`. Inputs:
 
 ## Version
 
-Current source version: `0.21.0` in `src/VERSION` (the development baseline). Go embeds it as the fallback and `flake.nix` reads it; release builds stamp `main.version` via the flake, Dockerfiles, and GoReleaser. The Release workflow writes the exact tag version into `src/VERSION` in a version-only commit carried by the tag. See `docs/automation.md`.
+Current source version: `0.22.0` in `src/VERSION` (the development baseline). Go embeds it as the fallback and `flake.nix` reads it; release builds stamp `main.version` via the flake, Dockerfiles, and GoReleaser. The Release workflow writes the exact tag version into `src/VERSION` in a version-only commit carried by the tag. See `docs/automation.md`.
 
 ## Local Claude Skills
 

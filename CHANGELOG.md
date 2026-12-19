@@ -1,7 +1,7 @@
 **Changelog**
 
 - [2026](#2026)
-  - [Unreleased](#unreleased)
+  - [v0.22.0](#v0220)
   - [v0.21.2](#v0212)
   - [v0.21.1](#v0211)
   - [v0.21.0](#v0210)
@@ -20,10 +20,32 @@
 
 # 2026
 
-## Unreleased
+## v0.22.0
 
-- Apply the `stopOnError` default when a config omits it, and let `--stop-on-error` and `--stop-on-error=false` override the config.
-- Suppress CLI logs when `--quiet-helmizer` is set.
+December 18 2026
+
+**Behavior changes**
+
+- `stopOnError` now defaults to `true` when a config omits it, as documented. Previously an omitted value was treated as `false`, so after a failed pre or post command Helmizer skipped the rest of that sequence, still generated the kustomization and exited 0. It now exits with an error. Set `stopOnError: false` or pass `--stop-on-error=false` to keep the old behavior.
+- `--stop-on-error` and `--stop-on-error=false` now override the value in the config.
+
+**Fixes**
+
+- `--quiet-helmizer` now suppresses Helmizer's logs, including error messages. Check the exit code to detect failures.
+
+**Security**
+
+- Moved Go from 1.27.3 to 1.27.5 for the module, release binaries, container images and Nix package. This fixes five standard library vulnerabilities that govulncheck reports as reachable from Helmizer: [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859), [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038), [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049), [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) and [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052).
+- Updated the `helmizer-helm` image and GitHub Action to Helm 4.3.3 and Alpine 3.25.1, and built Helm with `golang.org/x/net` v0.65.0.
+
+**Dependencies**
+
+- Bumped `golang.org/x/sys` to v0.51.0 and refreshed all flake inputs. The flake builds Go 1.27.5 from source until nixpkgs ships it, so the first Nix build takes longer.
+- Updated govulncheck, GoReleaser, Trivy, the pinned GitHub Actions and the pre-commit hooks.
+
+**Docs**
+
+- Replaced the empty files in the `crds` example with working schemas and documented how to run it.
 
 ## v0.21.2
 

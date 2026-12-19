@@ -12,13 +12,27 @@
         pkgs = nixpkgs.legacyPackages.${system};
         version = builtins.replaceStrings [ "\n" ] [ "" ] (builtins.readFile ./src/VERSION);
 
-        helmizer = pkgs.buildGo127Module {
+        # Go 1.27.5 carries standard library security fixes that nixpkgs does
+        # not ship yet. The override turns itself off once nixpkgs catches up.
+        go =
+          if pkgs.lib.versionAtLeast pkgs.go_1_27.version "1.27.5" then
+            pkgs.go_1_27
+          else
+            pkgs.go_1_27.overrideAttrs (_: {
+              version = "1.27.5";
+              src = pkgs.fetchurl {
+                url = "https://go.dev/dl/go1.27.5.src.tar.gz";
+                hash = "sha256-cri6xmlmaxpycG8HA7q/iTbzFhg6/UzcR5rbKlmzR3k=";
+              };
+            });
+
+        helmizer = (pkgs.buildGo127Module.override { inherit go; }) {
           pname = "helmizer";
           inherit version;
           src = ./.;
           modRoot = "src";
           subPackages = [ "." ];
-          vendorHash = "sha256-Q7kEPw7VwUJ9DgTSfxbN0yz+rEJyRs/i0BUQsvFsg7c=";
+          vendorHash = "sha256-ASDCrX5DRdazg1EIPvM76PkMYZUM2VgAgnNBW0tClbo=";
           ldflags = [
             "-s"
             "-w"
@@ -40,7 +54,7 @@
         };
 
         devShells.default = pkgs.mkShell {
-          packages = [ pkgs.go_1_27 pkgs.gopls pkgs.gotools ];
+          packages = [ go pkgs.gopls pkgs.gotools ];
         };
       });
 }
