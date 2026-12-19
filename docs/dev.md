@@ -56,49 +56,20 @@ find . -type f -name kustomization.yaml -exec rm -f '{}' \;
 
 ## Release Flow
 
-Monthly CI releases and maintenance are documented in [automation.md](automation.md). The commands below are the explicit legacy preparation path and perform commits/pushes.
+The Release workflow builds, scans, tags and publishes everything. It runs monthly, or on demand:
 
-Preferred:
+1. Open a PR that updates `CHANGELOG.md` and, for a minor or major release, raises `src/VERSION`.
+2. Merge it once the checks pass.
+3. Dispatch the workflow from `main`:
 
-```bash
-git checkout -b release/v0.22.0
-./scripts/release.sh prepare 0.22.0
-```
+   ```bash
+   gh workflow run release.yaml --ref main -f bump=patch
+   ```
 
-After that branch is reviewed and merged to `main`:
+   The version is the higher of the bumped last tag and `src/VERSION`, so `patch` also works when the PR raised `src/VERSION`.
 
-```bash
-git checkout main
-git pull --ff-only
-./scripts/release.sh tag 0.22.0
-```
+4. Add the changelog section to the top of the generated GitHub release notes.
 
-Notes:
+If a run fails after the tag exists, dispatch it again with `--ref vX.Y.Z`. Do not move the tag. See [automation.md](automation.md) for how planning, scanning and publishing work, and `.claude/skills/publish-release/SKILL.md` for the full checklist.
 
-- `./scripts/release.sh 0.22.0` is still supported and defaults to `prepare`.
-- `tag` mode expects to run from `main`. Override with `MAIN_BRANCH=<branch>` if your default branch is named differently.
-- The script pushes the tag. CI validates, publishes images and binaries, then publishes the GitHub release automatically.
-
-Manual equivalent:
-
-```bash
-git checkout -b release/v0.22.0
-(cd src && go test ./...)
-mkdir -p ./build/nix
-nix build .#default --out-link ./build/nix/helmizer
-./build/nix/helmizer/bin/helmizer --version
-git add .
-git commit -m "Prepare v0.22.0 release"
-git push -u origin HEAD
-
-# open/merge PR
-
-git checkout main
-git pull --ff-only
-(cd src && go test ./...)
-nix build .#default --out-link ./build/nix/helmizer
-./build/nix/helmizer/bin/helmizer --version
-git push origin HEAD
-git tag -a v0.22.0 -m "v0.22.0"
-git push origin refs/tags/v0.22.0
-```
+`scripts/release.sh` is the legacy path. It commits and pushes, and the tag it pushes triggers the same workflow.

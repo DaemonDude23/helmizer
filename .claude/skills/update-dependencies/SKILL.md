@@ -32,6 +32,7 @@ Use this skill to update helmizer dependency pins and tooling locally while pres
    - Run `go mod tidy`.
 4. For Nix:
    - Run `nix flake update` to refresh `flake.lock`.
+   - `flake.nix` builds a newer Go from source when nixpkgs is behind. When bumping Go, update the version, URL and hash there together with the `go` directive. Remove the override once nixpkgs ships that version.
    - If Go module changes affect vendoring, refresh `vendorHash` in `flake.nix` by running `go mod vendor` in `src/`, `nix hash path src/vendor`, then remove `src/vendor` unless it was already tracked or requested.
 5. For pre-commit:
    - Prefer `pre-commit autoupdate`.
