@@ -1,0 +1,7 @@
+interface:
+  display_name: "Publish Release"
+  short_description: "Merge, publish and verify a helmizer release"
+  default_prompt: "Use $publish-release to prepare and publish a helmizer release through GitHub."
+
+policy:
+  allow_implicit_invocation: false

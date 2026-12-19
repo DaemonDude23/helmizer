@@ -91,7 +91,8 @@ Current source version: `0.22.0` in `src/VERSION` (the development baseline). Go
 
 - `/update-dependencies` loads `.claude/skills/update-dependencies/SKILL.md` for local dependency and tooling refreshes.
 - `/prepare-local-release` loads `.claude/skills/prepare-local-release/SKILL.md` for local version/release-file alignment.
-- These skills are local-only workflows. Do not create commits, tags, pushes, pull requests, or releases when using them.
+- `/publish-release` loads `.claude/skills/publish-release/SKILL.md` to open the release PR, merge, publish and verify a release.
+- `/update-dependencies` and `/prepare-local-release` are local-only workflows. Do not create commits, tags, pushes, pull requests, or releases when using them on their own.
 
 ## Conventions
 
