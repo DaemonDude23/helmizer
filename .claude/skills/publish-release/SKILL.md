@@ -20,7 +20,7 @@ Take a helmizer release from dependency refresh to verified, published artifacts
 3. Run `govulncheck` on `origin/main` with the Go version it currently pins, then on the branch. Use the difference for the Security notes.
 4. Align version files as described in `prepare-local-release`. Raise `src/VERSION` for a minor or major release.
 5. Write the `CHANGELOG.md` section. Lead with behavior changes, and check each claim by running the old and new binaries.
-6. Run `pre-commit run --all-files`, the race tests, `nix build .#default`, and both Docker builds.
+6. Run `pre-commit run --all-files`, the race tests, `nix build .#default`, and both Docker builds for amd64 and arm64. Scan the images with the Trivy version pinned in `release.yaml`.
 7. Open the PR. List the Renovate PRs it supersedes.
 
 ## 2. Merge and dispatch
@@ -28,7 +28,10 @@ Take a helmizer release from dependency refresh to verified, published artifacts
 1. Wait for `gh pr checks <pr>` to pass and read any review findings.
 2. Merge with `gh pr merge <pr> --squash --match-head-commit <sha>`.
 3. Run `gh workflow run release.yaml --ref main -f bump=patch`. The planner picks the higher of the bumped last tag and `src/VERSION`, so `patch` is right when the PR raised the baseline. Use `minor` or `major` only when it did not.
-4. If the run fails after creating the tag, retry with `gh workflow run release.yaml --ref vX.Y.Z`.
+4. If the run fails before creating the tag, nothing was published. Fix the cause and dispatch from `main` again.
+   - Every image architecture is scanned, so a failure can affect arm64 only. Alpine can publish a package fix for x86_64 days before arm64. Compare the package version in `https://dl-cdn.alpinelinux.org/alpine/v<X.Y>/main/{x86_64,aarch64}/APKINDEX.tar.gz`.
+   - If the fix is not out for that architecture yet, wait and retry. Do not suppress the finding unless the user accepts the risk.
+5. If the run fails after creating the tag, retry with `gh workflow run release.yaml --ref vX.Y.Z`.
 
 ## 3. Write the release notes
 
