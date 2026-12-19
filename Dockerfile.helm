@@ -1,5 +1,5 @@
 # Builder stage
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.3@sha256:2920bb124f1a2e12a1d39f0cab756ae0068441ee1da7655dec7f5e374944095b AS builder
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS builder
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev
@@ -14,14 +14,14 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -
 
 # Helm stage - built from a pinned source commit with the pinned Go toolchain so
 # toolchain and x/net security fixes don't wait for upstream Helm images
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.3@sha256:2920bb124f1a2e12a1d39f0cab756ae0068441ee1da7655dec7f5e374944095b AS helm
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS helm
 ARG TARGETOS
 ARG TARGETARCH
 # renovate: datasource=github-tags depName=helm/helm
-ARG HELM_VERSION=v4.3.1
-ARG HELM_COMMIT=c0d08d0d6d9424d4a14febb5e8a3e51b0dd00dff
+ARG HELM_VERSION=v4.3.3
+ARG HELM_COMMIT=cd79a8946f4c14b5c153fe988f14d0b2fe32f11c
 # renovate: datasource=go depName=golang.org/x/net
-ARG X_NET_VERSION=v0.62.0
+ARG X_NET_VERSION=v0.65.0
 WORKDIR /helm
 RUN git init -q . \
     && git fetch -q --depth 1 https://github.com/helm/helm.git "refs/tags/${HELM_VERSION}" \
@@ -33,7 +33,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -
     -o /usr/bin/helm ./cmd/helm
 
 # Final stage - alpine instead of scratch so we have a shell (needed for GitHub Actions and CI)
-FROM docker.io/library/alpine:3.24.3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS final
+FROM docker.io/library/alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS final
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates git
 # Copy the helm binary and helmizer binary to a known location
 COPY --from=helm /usr/bin/helm /usr/local/bin/helm

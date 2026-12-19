@@ -89,7 +89,7 @@ func ReadYamlFile(args CLIArgs) Config {
 	}
 
 	// Parse the config file's YAML content into a Config struct
-	var config Config
+	config := Config{Helmizer: Helmizer{StopOnError: true}}
 	unmarshalErr := yaml.Unmarshal(data, &config)
 	if unmarshalErr != nil {
 		log.Fatalf("Error unmarshaling YAML data: %s\n", unmarshalErr)

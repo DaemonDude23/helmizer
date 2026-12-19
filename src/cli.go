@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io"
 	"os"
 	"strings"
 
@@ -19,11 +20,11 @@ type CLIArgs struct {
 	DryRun            bool   `arg:"--dry-run" default:"false" help:"Don't write the kustomization.yaml file. This does not affect pre/post commands"`
 	KustomizationPath string `arg:"--kustomization-path" default:"." help:"Set the path to write kustomization.yaml file"`
 	QuietCommands     bool   `arg:"-q, --quiet-commands" default:"false" help:"Don't output stdout/stderr for pre and post command sequences"`
-	QuietHelmizer     bool   `arg:"--quiet-helmizer" default:"false" help:"Don't output logs or the kustomization"`
+	QuietHelmizer     bool   `arg:"--quiet-helmizer" default:"false" help:"Don't output logs"`
 	SkipAllCommands   bool   `arg:"--skip-commands" default:"false" help:"Skip executing pre and post command sequences"`
 	SkipPostCommands  bool   `arg:"--skip-postcommands" default:"false" help:"Skip executing the post-command sequence"`
 	SkipPreCommands   bool   `arg:"--skip-precommands" default:"false" help:"Skip executing the pre-command sequence"`
-	StopOnError       bool   `arg:"--stop-on-error" default:"true" help:"Stop execution on first error"`
+	StopOnError       *bool  `arg:"--stop-on-error" help:"Stop execution on first error (defaults to true unless configured)"`
 
 	ConfigGlob     string `arg:"--config-glob" help:"Glob pattern(s) for Helmizer config files; supports ** and comma-separated values"`
 	ConfigFilePath string `arg:"positional" help:"Path to Helmizer config file (optional if --config-glob is set)"`
@@ -55,7 +56,9 @@ func SetupLogging(args CLIArgs) bool {
 	log.SetLevel(log.InfoLevel)
 
 	// Quiet mode
-	if !args.QuietHelmizer {
+	if args.QuietHelmizer {
+		log.SetOutput(io.Discard)
+	} else {
 		log.SetOutput(os.Stdout)
 	}
 

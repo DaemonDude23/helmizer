@@ -1,0 +1,15 @@
+example.com/v1.Gadget:
+  schema:
+    type: object
+    properties:
+      apiVersion:
+        type: string
+      kind:
+        type: string
+      metadata:
+        type: object
+      spec:
+        type: object
+        properties:
+          enabled:
+            type: boolean

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/alexflint/go-arg"
 	yaml "gopkg.in/yaml.v3"
 )
 
@@ -85,5 +86,43 @@ func TestCommandFailureReturnsErrorAndStopsSequence(t *testing.T) {
 	}
 	if _, err := os.Stat(marker); !os.IsNotExist(err) {
 		t.Fatal("commands continued after failure")
+	}
+}
+
+func TestStopOnErrorConfigAndCLI(t *testing.T) {
+	tests := []struct {
+		name string
+		yaml string
+		flag string
+		want bool
+	}{
+		{name: "default", yaml: "helmizer: {}\n", want: true},
+		{name: "config disables", yaml: "helmizer:\n  stopOnError: false\n"},
+		{name: "flag enables", yaml: "helmizer:\n  stopOnError: false\n", flag: "--stop-on-error", want: true},
+		{name: "flag disables", yaml: "helmizer:\n  stopOnError: true\n", flag: "--stop-on-error=false"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			configPath := filepath.Join(t.TempDir(), "helmizer.yaml")
+			if err := os.WriteFile(configPath, []byte(tc.yaml), 0600); err != nil {
+				t.Fatal(err)
+			}
+			cli := []string{configPath}
+			if tc.flag != "" {
+				cli = append([]string{tc.flag}, cli...)
+			}
+			var args CLIArgs
+			parser, err := arg.NewParser(arg.Config{}, &args)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := parser.Parse(cli); err != nil {
+				t.Fatal(err)
+			}
+			config := ReconcileHelmizerConfig(args, ReadYamlFile(args))
+			if got := config.Helmizer.StopOnError; got != tc.want {
+				t.Errorf("stopOnError = %t, want %t", got, tc.want)
+			}
+		})
 	}
 }

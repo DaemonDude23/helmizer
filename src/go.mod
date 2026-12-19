@@ -1,6 +1,6 @@
 module daemondude23/helmizer
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/alexflint/go-arg v1.6.1
@@ -10,5 +10,5 @@ require (
 
 require (
 	github.com/alexflint/go-scalar v1.2.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 )
