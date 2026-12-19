@@ -1,4 +1,12 @@
-# Narrow exceptions for the Docker action and an intentionally partial patch.
+# Narrow, reviewed exceptions. Keep each one scoped and explain it.
+vulnerabilities:
+  - id: CVE-2026-124747
+    purls:
+      - pkg:apk/alpine/busybox@1.38.0-r9
+      - pkg:apk/alpine/busybox-binsh@1.38.0-r9
+      - pkg:apk/alpine/ssl_client@1.38.0-r9
+    expired_at: 2026-12-31
+    statement: Alpine has published the fix (1.38.0-r12) for x86_64 but not for aarch64. Accepted for the v0.22.0 arm64 Helm image. The flaw is in busybox wget FTP resume, which Helmizer does not use. Remove once aarch64 has the fix.
 misconfigurations:
   - id: AVD-DS-0002
     paths:
