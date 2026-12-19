@@ -35,14 +35,16 @@ Take a helmizer release from dependency refresh to verified, published artifacts
 
 ## 3. Write the release notes
 
-The workflow publishes GitHub-generated notes, which only list PR titles. Once it succeeds, put the changelog section above them:
+The workflow publishes GitHub-generated notes, which only list PR titles. They can also start from the wrong version, because automated patch tags are not on `main`. Once the run succeeds, regenerate them from the previous release and put the changelog section on top:
 
 ```bash
 tag=vX.Y.Z
+previous=vX.Y.Z  # the release before this one
 notes=$(mktemp)
-git show "origin/main:CHANGELOG.md" \
+git show "$tag:CHANGELOG.md" \
   | awk -v h="## $tag" '$0 == h {on=1; next} on && /^#+ / && !/^###/ {exit} on' > "$notes"
-gh release view "$tag" --json body -q .body >> "$notes"
+gh api repos/DaemonDude23/helmizer/releases/generate-notes \
+  -f tag_name="$tag" -f previous_tag_name="$previous" -q .body >> "$notes"
 gh release edit "$tag" --notes-file "$notes"
 ```
 
