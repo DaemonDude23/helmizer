@@ -99,7 +99,7 @@ jobs:
           go test -race ./...
           go install golang.org/x/vuln/cmd/govulncheck@"${GOVULNCHECK_VERSION}"
           govulncheck ./...
-      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
       - name: Verify Nix package
         run: |
           nix build .#default --out-link "$RUNNER_TEMP/nix-release"
