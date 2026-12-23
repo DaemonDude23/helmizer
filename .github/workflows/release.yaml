@@ -76,7 +76,7 @@ jobs:
       # renovate: datasource=go depName=golang.org/x/vuln
       GOVULNCHECK_VERSION: v1.11.0
       # renovate: datasource=github-releases depName=goreleaser/goreleaser
-      GORELEASER_VERSION: v2.20.6
+      GORELEASER_VERSION: v2.20.7
       # renovate: datasource=docker depName=docker.io/aquasec/trivy
       TRIVY_IMAGE: docker.io/aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
     steps:
