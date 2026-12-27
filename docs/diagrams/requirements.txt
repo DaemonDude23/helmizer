@@ -1,1 +1,1 @@
-diagrams==0.25.1
+diagrams==0.26.0
